@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Career Application Agent</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app theme-system">
+      <aside class="left-rail">
+        <div class="brand-block">
+          <h1>Career Agent</h1>
+          <p>Assistive, not autonomous</p>
+        </div>
+
+        <nav class="nav-list" aria-label="Primary">
+          <button class="nav-item active" data-view="queue">Application Queue</button>
+          <button class="nav-item" data-view="profiles">Profiles</button>
+          <button class="nav-item" data-view="memory">Memory</button>
+          <button class="nav-item" data-view="analytics">Analytics</button>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </nav>
+
+        <div class="trust-notice">
+          <h3>Trust Signals</h3>
+          <ul>
+            <li>No credential storage</li>
+            <li>No silent submissions</li>
+            <li>User-initiated only</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div>
+            <h2 id="viewTitle">Application Queue</h2>
+            <p id="viewSubtitle">Automation is visible, interruptible, and overridable.</p>
+          </div>
+          <div class="topbar-metrics">
+            <span id="planBadge" class="badge">Plan: Pro</span>
+            <span id="dailyCapBadge" class="badge">Daily cap: 0/0</span>
+            <label class="toggle-inline">
+              <input type="checkbox" id="postHireToggle" />
+              <span>Post-hire mode</span>
+            </label>
+          </div>
+        </header>
+
+        <section id="view-queue" class="view active">
+          <div class="grid two-col">
+            <section class="card">
+              <h3>Add Application Link</h3>
+              <form id="applicationForm" class="stack-sm">
+                <label>
+                  Company
+                  <input name="company" required />
+                </label>
+                <label>
+                  Role
+                  <input name="role" required />
+                </label>
+                <label>
+                  Application URL
+                  <input name="jobUrl" type="url" placeholder="https://..." required />
+                </label>
+                <label>
+                  Job Description (optional)
+                  <textarea name="jobDescription" rows="4"></textarea>
+                </label>
+                <label>
+                  Assigned Profile
+                  <select name="assignedProfileId" id="applicationProfileSelect" required></select>
+                </label>
+                <button type="submit" class="btn primary">Add to Queue</button>
+              </form>
+            </section>
+
+            <section class="card">
+              <h3>Live Execution</h3>
+              <div id="executionSummary" class="execution-summary muted">
+                No active application.
+              </div>
+              <div id="automationLog" class="timeline" aria-live="polite"></div>
+            </section>
+          </div>
+
+          <section class="card mt-lg">
+            <h3>Queued Applications</h3>
+            <div id="queueList" class="queue-list"></div>
+          </section>
+
+          <section class="card mt-lg">
+            <h3>Embedded ATS Session</h3>
+            <p class="muted">Use your real authenticated session below. We pause when re-auth is required.</p>
+            <webview id="atsBrowser" partition="persist:career-agent" class="ats-browser" src="https://example.com"></webview>
+          </section>
+        </section>
+
+        <section id="view-profiles" class="view">
+          <div class="grid two-col">
+            <section class="card">
+              <h3>Create Profile</h3>
+              <form id="profileForm" class="stack-sm">
+                <label>
+                  Profile name
+                  <input name="name" placeholder="Design Leader" required />
+                </label>
+                <label>
+                  Resume file
+                  <div class="row">
+                    <input name="resumeFilePath" id="resumeFilePath" placeholder="/path/to/resume.pdf" />
+                    <button id="resumePicker" type="button" class="btn secondary">Browse</button>
+                  </div>
+                </label>
+                <label>
+                  Resume summary text
+                  <textarea name="resumeText" rows="4"></textarea>
+                </label>
+                <label>
+                  Portfolio links (comma-separated)
+                  <input name="portfolioLinks" placeholder="https://portfolio.com, https://case-study.com" />
+                </label>
+                <label>
+                  Bio
+                  <textarea name="bioText" rows="3"></textarea>
+                </label>
+                <label>
+                  Tone preference
+                  <select name="tonePreference">
+                    <option value="strategic">Strategic</option>
+                    <option value="executive">Executive</option>
+                    <option value="technical">Technical</option>
+                    <option value="concise">Concise</option>
+                  </select>
+                </label>
+                <div class="grid two-col">
+                  <label>
+                    Base compensation
+                    <input name="baseExpectation" placeholder="200000 or open" />
+                  </label>
+                  <label>
+                    Geo multiplier
+                    <input name="geoMultiplier" type="number" value="1" step="0.05" min="0.5" max="2" />
+                  </label>
+                </div>
+                <label>
+                  Risk tolerance (0-100)
+                  <input name="riskTolerance" type="number" value="50" min="0" max="100" />
+                </label>
+                <button type="submit" class="btn primary">Create Profile</button>
+              </form>
+            </section>
+            <section class="card">
+              <h3>Profiles</h3>
+              <div id="profilesList" class="stack-sm"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-memory" class="view">
+          <div class="grid two-col">
+            <section class="card">
+              <h3>Add Memory Entry</h3>
+              <form id="memoryForm" class="stack-sm">
+                <label>
+                  Source question
+                  <textarea name="sourceQuestion" rows="2" required></textarea>
+                </label>
+                <label>
+                  Answer
+                  <textarea name="answerText" rows="5" required></textarea>
+                </label>
+                <label>
+                  Tags (comma-separated)
+                  <input name="tags" placeholder="leadership, strategy" />
+                </label>
+                <label>
+                  Confidence
+                  <select name="confidenceFlag">
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                    <option value="ask_every_time">Ask every time</option>
+                  </select>
+                </label>
+                <button type="submit" class="btn primary">Save Memory</button>
+              </form>
+            </section>
+            <section class="card">
+              <h3>Memory Library</h3>
+              <div id="memoryList" class="stack-sm"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-analytics" class="view">
+          <div class="grid cards-four" id="analyticsCards"></div>
+          <section class="card mt-lg">
+            <h3>Event Stream</h3>
+            <div id="eventsList" class="events-list"></div>
+          </section>
+          <section class="card mt-lg">
+            <h3>Submission Audit</h3>
+            <div id="auditList" class="events-list"></div>
+          </section>
+        </section>
+
+        <section id="view-settings" class="view">
+          <section class="card">
+            <h3>Preferences</h3>
+            <form id="settingsForm" class="stack-sm">
+              <label class="toggle-inline">
+                <input type="checkbox" name="previewBeforeSubmit" />
+                <span>Preview before submit (default ON)</span>
+              </label>
+              <label>
+                Plan
+                <select name="plan">
+                  <option value="pro">Pro (20/day)</option>
+                  <option value="power">Power (50/day)</option>
+                </select>
+              </label>
+              <label>
+                Theme
+                <select name="theme">
+                  <option value="system">System</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label>
+                EEO default
+                <select name="eeoDefault">
+                  <option value="prefer_not_to_say">Prefer not to say</option>
+                  <option value="self_report">Self report</option>
+                </select>
+              </label>
+              <label>
+                Daily cap override (optional)
+                <input name="dailyCapOverride" type="number" min="1" max="200" placeholder="Leave empty for plan default" />
+              </label>
+              <button type="submit" class="btn primary">Save Settings</button>
+            </form>
+          </section>
+        </section>
+      </main>
+
+      <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div id="modalContent" class="modal-card"></div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
